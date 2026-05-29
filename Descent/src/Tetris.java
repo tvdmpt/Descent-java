@@ -104,20 +104,20 @@ class GamePanel extends JPanel {
 
     // Все тетромино (форма в виде матриц)
     private static final int[][][] PIECES = {
-            // I
-            {{1,1,1,1}},
-            // O
-            {{1,1},{1,1}},
-            // T
-            {{0,1,0},{1,1,1}},
-            // S
-            {{0,1,1},{1,1,0}},
-            // Z
-            {{1,1,0},{0,1,1}},
-            // L
-            {{1,0},{1,0},{1,1}},
-            // J
-            {{0,1},{0,1},{1,1}}
+        // I
+        {{1,1,1,1}},
+        // O
+        {{1,1},{1,1}},
+        // T
+        {{0,1,0},{1,1,1}},
+        // S
+        {{0,1,1},{1,1,0}},
+        // Z
+        {{1,1,0},{0,1,1}},
+        // L
+        {{1,0},{1,0},{1,1}},
+        // J
+        {{0,1},{0,1},{1,1}}
     };
 
     GamePanel(int cols, int rows, Tetris frame) {
@@ -161,8 +161,10 @@ class GamePanel extends JPanel {
         if (paused) return;
         if (!tryMove(curPiece, curX, curY + 1)) {
             placePiece();
+            score += 10 * level; // очки за каждую приземлённую фигуру
             clearLines();
             spawnPiece();
+            repaint();
         }
     }
 
@@ -240,10 +242,14 @@ class GamePanel extends JPanel {
     }
 
     private void hardDrop() {
-        while (tryMove(curPiece, curX, curY + 1)) {}
+        int dropped = 0;
+        while (tryMove(curPiece, curX, curY + 1)) dropped++;
+        score += dropped * 2; // бонус за быстрый сброс
         placePiece();
+        score += 10 * level;
         clearLines();
         spawnPiece();
+        repaint();
     }
 
     private int[][] rotate(int[][] piece) {
@@ -335,7 +341,7 @@ class GamePanel extends JPanel {
     private void drawOverlay(Graphics g, String text) {
         g.setColor(new Color(0, 0, 0, 120));
         g.fillRect(0, 0, COLS * CELL, ROWS * CELL);
-        g.setColor(Color.WHITE);x1
+        g.setColor(Color.WHITE);
         g.setFont(new Font("Monospaced", Font.BOLD, 24));
         FontMetrics fm = g.getFontMetrics();
         int tx = (COLS * CELL - fm.stringWidth(text)) / 2;
